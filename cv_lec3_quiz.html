@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار Computer Vision - المحاضرة 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .quiz-content {
+            padding: 30px;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .question-card.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .question-card.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+            transform: translateX(-5px);
+        }
+
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 1.05em;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .result p {
+            font-size: 1.3em;
+        }
+
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .explanation {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #856404;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation strong {
+            color: #856404;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #5a6268;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+
+            .container {
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 اختبار Computer Vision</h1>
+            <p>المحاضرة الثالثة: Object Detection Algorithms</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Mask-RCNN, YOLO, Sliding Window</p>
+        </div>
+
+        <div class="quiz-content">
+            <form id="quizForm">
+                <!-- Question 1 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 1</span>
+                    <div class="question-text">
+                        ما هي الخوارزميات الرئيسية التي تم تناولها في المحاضرة الثالثة لـ Object Detection؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q1" value="a" id="q1a">
+                            <label for="q1a">CNN و RNN فقط</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1" value="b" id="q1b">
+                            <label for="q1b">Mask-RCNN و YOLO و Sliding Window</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1" value="c" id="q1c">
+                            <label for="q1c">SVM و Decision Trees</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1" value="d" id="q1d">
+                            <label for="q1d">K-Means و PCA</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        المحاضرة تركز على ثلاث خوارزميات رئيسية: Mask-RCNN و YOLO و Sliding Window
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 2</span>
+                    <div class="question-text">
+                        ما هي الفكرة الأساسية لتقنية Sliding Window في Object Detection؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2" value="a" id="q2a">
+                            <label for="q2a">تحليل الصورة بالكامل مرة واحدة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="b" id="q2b">
+                            <label for="q2b">مسح الصورة باستخدام نافذة متحركة لتصنيف كل منطقة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="c" id="q2c">
+                            <label for="q2c">استخدام شبكة عصبية واحدة فقط</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="d" id="q2d">
+                            <label for="q2d">تقسيم الصورة إلى أجزاء متساوية ثابتة</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        Sliding Window تعمل بمسح الصورة باستخدام نافذة متحركة وتصنيف مركز كل نافذة إلى فئة معينة
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 3</span>
+                    <div class="question-text">
+                        في تقنية Sliding Window، ما هو المقصود بـ "Stride"؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q3" value="a" id="q3a">
+                            <label for="q3a">حجم النافذة المستخدمة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3" value="b" id="q3b">
+                            <label for="q3b">المسافة التي تتحرك بها النافذة في كل خطوة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3" value="c" id="q3c">
+                            <label for="q3c">عدد الطبقات في الشبكة العصبية</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3" value="d" id="q3d">
+                            <label for="q3d">دقة الصورة المستخدمة</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        Stride هو المسافة أو الخطوة التي تتحرك بها النافذة على الصورة في كل مرة
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 4</span>
+                    <div class="question-text">
+                        لماذا نحتاج إلى استخدام أحجام مختلفة من النوافذ (Different Window Sizes) في Sliding Window؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q4" value="a" id="q4a">
+                            <label for="q4a">لتقليل وقت المعالجة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4" value="b" id="q4b">
+                            <label for="q4b">للكشف عن الأجسام بأحجام مختلفة في الصورة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4" value="c" id="q4c">
+                            <label for="q4c">لتحسين جودة الصورة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4" value="d" id="q4d">
+                            <label for="q4d">لتقليل استهلاك الذاكرة</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        استخدام أحجام مختلفة من النوافذ يسمح بالكشف عن الأجسام الصغيرة والكبيرة في نفس الصورة
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 5</span>
+                    <div class="question-text">
+                        ما هي إحدى المشاكل الرئيسية لتقنية Sliding Window التقليدية؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q5" value="a" id="q5a">
+                            <label for="q5a">دقة عالية جداً</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5" value="b" id="q5b">
+                            <label for="q5b">تكلفة حسابية عالية بسبب المسح المتكرر للصورة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5" value="c" id="q5c">
+                            <label for="q5c">لا يمكنها الكشف عن أي أجسام</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5" value="d" id="q5d">
+                            <label for="q5d">تحتاج إلى صور بدقة منخفضة فقط</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        Sliding Window تتطلب مسح الصورة عدة مرات بأحجام ومواضع مختلفة، مما يجعلها بطيئة وتستهلك موارد حسابية كبيرة
+                    </div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 6</span>
+                    <div class="question-text">
+                        ما الذي يميز YOLO (You Only Look Once) عن Sliding Window التقليدية؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q6" value="a" id="q6a">
+                            <label for="q6a">YOLO تحلل الصورة مرة واحدة فقط بدلاً من المسح المتكرر</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6" value="b" id="q6b">
+                            <label for="q6b">YOLO أبطأ من Sliding Window</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6" value="c" id="q6c">
+                            <label for="q6c">YOLO لا تستخدم شبكات عصبية</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6" value="d" id="q6d">
+                            <label for="q6d">YOLO تعمل فقط مع الصور بالأبيض والأسود</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: A</strong><br>
+                        YOLO تعالج الصورة بالكامل مرة واحدة، مما يجعلها أسرع بكثير من Sliding Window التقليدية
+                    </div>
+                </div>
+
+                <!-- Question 7 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 7</span>
+                    <div class="question-text">
+                        ما هي الميزة الإضافية التي تقدمها Mask-RCNN مقارنة بـ RCNN العادية؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q7" value="a" id="q7a">
+                            <label for="q7a">سرعة أعلى فقط</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7" value="b" id="q7b">
+                            <label for="q7b">القدرة على عمل Instance Segmentation وتحديد شكل الجسم بدقة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7" value="c" id="q7c">
+                            <label for="q7c">استخدام ذاكرة أقل</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7" value="d" id="q7d">
+                            <label for="q7d">عدم الحاجة لبيانات تدريب</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        Mask-RCNN تضيف طبقة لعمل Instance Segmentation، مما يسمح بتحديد شكل الجسم بدقة pixel-level وليس فقط Bounding Box
+                    </div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 8</span>
+                    <div class="question-text">
+                        عند استخدام Sliding Window، لماذا نحتاج إلى "Scan multiple times"؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q8" value="a" id="q8a">
+                            <label for="q8a">لتحسين دقة الصورة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8" value="b" id="q8b">
+                            <label for="q8b">لتغطية جميع المواضع والأحجام المحتملة للأجسام</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8" value="c" id="q8c">
+                            <label for="q8c">لتقليل الأخطاء في التصنيف</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8" value="d" id="q8d">
+                            <label for="q8d">لزيادة سرعة المعالجة</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        المسح المتعدد ضروري لتغطية جميع المواضع المحتملة للأجسام وباستخدام أحجام نوافذ مختلفة للكشف عن أجسام بأحجام متنوعة
+                    </div>
+                </div>
+
+                <!-- Question 9 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 9</span>
+                    <div class="question-text">
+                        ما هو الهدف الرئيسي من Object Detection؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q9" value="a" id="q9a">
+                            <label for="q9a">تحسين جودة الصورة فقط</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q9" value="b" id="q9b">
+                            <label for="q9b">تحديد موقع وتصنيف الأجسام في الصورة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q9" value="c" id="q9c">
+                            <label for="q9c">ضغط حجم الصورة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q9" value="d" id="q9d">
+                            <label for="q9d">تحويل الصورة إلى نص</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        Object Detection يهدف إلى تحديد مكان الأجسام في الصورة (Localization) وتصنيفها (Classification)
+                    </div>
+                </div>
+
+                <!-- Question 10 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 10</span>
+                    <div class="question-text">
+                        في Sliding Window، ماذا يحدث في "center of each window"؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q10" value="a" id="q10a">
+                            <label for="q10a">يتم حذف البيانات</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10" value="b" id="q10b">
+                            <label for="q10b">يتم تصنيف المنطقة إلى فئة معينة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10" value="c" id="q10c">
+                            <label for="q10c">يتم تكبير الصورة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10" value="d" id="q10d">
+                            <label for="q10d">يتم تحويل الألوان</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        يتم استخدام Sliding Window لتصنيف مركز كل نافذة إلى فئة محددة (مثل: سيارة، شخص، إلخ)
+                    </div>
+                </div>
+
+                <!-- Question 11 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 11</span>
+                    <div class="question-text">
+                        أي من الخوارزميات التالية تعتبر الأسرع في Real-time Object Detection؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q11" value="a" id="q11a">
+                            <label for="q11a">Sliding Window التقليدية</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q11" value="b" id="q11b">
+                            <label for="q11b">YOLO</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q11" value="c" id="q11c">
+                            <label for="q11c">Mask-RCNN</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q11" value="d" id="q11d">
+                            <label for="q11d">جميعها بنفس السرعة</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        YOLO مصممة خصيصاً للكشف السريع في الوقت الفعلي (Real-time) لأنها تعالج الصورة مرة واحدة فقط
+                    </div>
+                </div>
+
+                <!-- Question 12 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 12</span>
+                    <div class="question-text">
+                        ما هو الفرق الأساسي بين Object Detection و Image Classification؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q12" value="a" id="q12a">
+                            <label for="q12a">لا يوجد فرق</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q12" value="b" id="q12b">
+                            <label for="q12b">Object Detection يحدد الموقع والفئة، بينما Classification يحدد الفئة فقط</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q12" value="c" id="q12c">
+                            <label for="q12c">Classification أسرع دائماً</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q12" value="d" id="q12d">
+                            <label for="q12d">Object Detection لا يستخدم شبكات عصبية</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        Object Detection يجمع بين Localization (تحديد الموقع) و Classification (التصنيف)، بينما Image Classification يحدد فئة الصورة فقط
+                    </div>
+                </div>
+
+                <!-- Question 13 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 13</span>
+                    <div class="question-text">
+                        في سياق Sliding Window، ما المقصود بـ "Different Window Sizes"؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q13" value="a" id="q13a">
+                            <label for="q13a">استخدام نوافذ بأبعاد مختلفة للكشف عن أجسام بأحجام متنوعة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q13" value="b" id="q13b">
+                            <label for="q13b">تغيير حجم الصورة الأصلية</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q13" value="c" id="q13c">
+                            <label for="q13c">استخدام شاشات عرض مختلفة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q13" value="d" id="q13d">
+                            <label for="q13d">تقسيم الصورة إلى أجزاء متساوية</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: A</strong><br>
+                        استخدام نوافذ بأحجام مختلفة يسمح بالكشف عن الأجسام الصغيرة والكبيرة في نفس الصورة
+                    </div>
+                </div>
+
+                <!-- Question 14 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 14</span>
+                    <div class="question-text">
+                        ما هي العلاقة بين Stride وعدد النوافذ المستخدمة في Sliding Window؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q14" value="a" id="q14a">
+                            <label for="q14a">لا توجد علاقة</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q14" value="b" id="q14b">
+                            <label for="q14b">كلما قل Stride، زاد عدد النوافذ والدقة ولكن زادت التكلفة الحسابية</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q14" value="c" id="q14c">
+                            <label for="q14c">Stride الكبير يزيد الدقة دائماً</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q14" value="d" id="q14d">
+                            <label for="q14d">Stride لا يؤثر على عدد النوافذ</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        Stride صغير يعني تداخل أكبر بين النوافذ وعدد أكبر من المواضع المفحوصة، مما يزيد الدقة لكن يزيد التكلفة الحسابية
+                    </div>
+                </div>
+
+                <!-- Question 15 -->
+                <div class="question-card">
+                    <span class="question-number">السؤال 15</span>
+                    <div class="question-text">
+                        أي من التالي يصف بشكل صحيح Mask-RCNN؟
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q15" value="a" id="q15a">
+                            <label for="q15a">خوارزمية تصنيف صور فقط</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q15" value="b" id="q15b">
+                            <label for="q15b">خوارزمية Object Detection مع Instance Segmentation</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q15" value="c" id="q15c">
+                            <label for="q15c">خوارزمية لضغط الصور</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q15" value="d" id="q15d">
+                            <label for="q15d">خوارزمية لتحسين الإضاءة</label>
+                        </div>
+                    </div>
+                    <div class="explanation">
+                        <strong>الإجابة الصحيحة: B</strong><br>
+                        Mask-RCNN تجمع بين Object Detection (كشف الأجسام) و Instance Segmentation (تقسيم الأجسام على مستوى البكسل)
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">تقديم الإجابات</button>
+            </form>
+
+            <div class="result" id="result">
+                <h2>🎉 النتيجة النهائية</h2>
+                <div class="score" id="score"></div>
+                <p id="resultText"></p>
+                <button class="reset-btn" onclick="resetQuiz()">إعادة الاختبار</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const correctAnswers = {
+            q1: 'b',
+            q2: 'b',
+            q3: 'b',
+            q4: 'b',
+            q5: 'b',
+            q6: 'a',
+            q7: 'b',
+            q8: 'b',
+            q9: 'b',
+            q10: 'b',
+            q11: 'b',
+            q12: 'b',
+            q13: 'a',
+            q14: 'b',
+            q15: 'b'
+        };
+
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let score = 0;
+            let totalQuestions = Object.keys(correctAnswers).length;
+            
+            // Check each answer
+            for (let question in correctAnswers) {
+                const selectedAnswer = document.querySelector(`input[name="${question}"]:checked`);
+                const questionCard = document.querySelector(`input[name="${question}"]`).closest('.question-card');
+                const explanation = questionCard.querySelector('.explanation');
+                const options = questionCard.querySelectorAll('.option');
+                
+                // Remove previous styling
+                options.forEach(opt => {
+                    opt.classList.remove('correct', 'incorrect');
+                });
+                questionCard.classList.remove('correct', 'incorrect');
+                
+                if (selectedAnswer) {
+                    if (selectedAnswer.value === correctAnswers[question]) {
+                        score++;
+                        questionCard.classList.add('correct');
+                        selectedAnswer.closest('.option').classList.add('correct');
+                    } else {
+                        questionCard.classList.add('incorrect');
+                        selectedAnswer.closest('.option').classList.add('incorrect');
+                        // Show correct answer
+                        const correctOption = questionCard.querySelector(`input[value="${correctAnswers[question]}"]`).closest('.option');
+                        correctOption.classList.add('correct');
+                    }
+                    explanation.classList.add('show');
+                }
+            }
+            
+            // Calculate percentage
+            const percentage = (score / totalQuestions * 100).toFixed(1);
+            
+            // Display result
+            const resultDiv = document.getElementById('result');
+            const scoreDiv = document.getElementById('score');
+            const resultText = document.getElementById('resultText');
+            
+            scoreDiv.textContent = `${score} / ${totalQuestions}`;
+            
+            if (percentage >= 90) {
+                resultText.textContent = `ممتاز جداً! 🌟 (${percentage}%)`;
+            } else if (percentage >= 80) {
+                resultText.textContent = `ممتاز! 👏 (${percentage}%)`;
+            } else if (percentage >= 70) {
+                resultText.textContent = `جيد جداً! 👍 (${percentage}%)`;
+            } else if (percentage >= 60) {
+                resultText.textContent = `جيد! 😊 (${percentage}%)`;
+            } else {
+                resultText.textContent = `يحتاج إلى مراجعة المحاضرة 📚 (${percentage}%)`;
+            }
+            
+            resultDiv.classList.add('show');
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        function resetQuiz() {
+            // Reset form
+            document.getElementById('quizForm').reset();
+            
+            // Remove all styling
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.remove('correct', 'incorrect');
+            });
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            
+            document.querySelectorAll('.explanation').forEach(exp => {
+                exp.classList.remove('show');
+            });
+            
+            // Hide result
+            document.getElementById('result').classList.remove('show');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
